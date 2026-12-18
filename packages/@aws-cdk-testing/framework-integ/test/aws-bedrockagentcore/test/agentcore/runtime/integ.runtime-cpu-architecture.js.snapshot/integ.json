@@ -1,0 +1,17 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "BedrockAgentCoreRuntimeCpuArchitectureTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-bedrock-agentcore-runtime-cpu-architecture"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "BedrockAgentCoreRuntimeCpuArchitectureTest/DefaultTest/DeployAssert",
+      "assertionStackName": "BedrockAgentCoreRuntimeCpuArchitectureTestDefaultTestDeployAssertD682996F"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

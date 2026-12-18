@@ -98,6 +98,48 @@ export class PlatformVersion {
 }
 
 /**
+ * The CPU architecture of the Agent Runtime.
+ *
+ * Supported only on platform version V2. When omitted, the AgentCore service
+ * uses ARM64. Changing the architecture replaces the runtime.
+ *
+ * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html#cfn-bedrockagentcore-runtime-cpuconfigurations
+ */
+export class CpuArchitecture {
+  /**
+   * ARM64 (Graviton). This is the service default when CPU architecture is omitted.
+   */
+  public static readonly ARM64 = new CpuArchitecture('ARM64');
+
+  /**
+   * x86_64 (Intel/AMD). Supported only on platform version V2.
+   */
+  public static readonly X86_64 = new CpuArchitecture('X86_64');
+
+  /**
+   * Use a custom CPU architecture not yet defined in this class.
+   * @param value - The CPU architecture string value
+   */
+  public static of(value: string): CpuArchitecture {
+    return new CpuArchitecture(value);
+  }
+
+  /**
+   * The CPU architecture string value.
+   */
+  public readonly value: string;
+
+  private constructor(value: string) {
+    this.value = value;
+  }
+
+  /** Returns the string value. */
+  public toString(): string {
+    return this.value;
+  }
+}
+
+/**
  * Configuration for HTTP request headers that will be passed through to the runtime.
  */
 export interface RequestHeaderConfiguration {

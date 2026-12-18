@@ -49,6 +49,7 @@ This construct library facilitates the deployment of Bedrock AgentCore primitive
       - [Request header configuration](#request-header-configuration)
       - [Application log group](#application-log-group)
       - [Platform version](#platform-version)
+      - [CPU architecture](#cpu-architecture)
       - [Build hooks](#build-hooks)
       - [Minimum memory](#minimum-memory)
   - [Browser](#browser)
@@ -158,6 +159,7 @@ to production by simply updating the endpoint to point to the newer version.
 | `description` | `string` | No | Optional description for the agent runtime |
 | `protocolConfiguration` | `ProtocolType` | No | Protocol configuration for the agent runtime. Defaults to `ProtocolType.HTTP` |
 | `platformVersion` | `PlatformVersion` | No | The platform version of the runtime (for example `PlatformVersion.V1` or `PlatformVersion.V2`). Defaults to the service default platform version |
+| `cpuArchitecture` | `CpuArchitecture` | No | The CPU architecture of the runtime (`CpuArchitecture.ARM64` or `CpuArchitecture.X86_64`). Supported only on platform version V2. Defaults to the service default (ARM64). Changing it replaces the runtime |
 | `authorizerConfiguration` | `RuntimeAuthorizerConfiguration` | No | Authorizer configuration for the agent runtime. Use `RuntimeAuthorizerConfiguration` static methods to create configurations for IAM, Cognito, JWT, or OAuth authentication |
 | `environmentVariables` | `{ [key: string]: string }` | No | Environment variables for the agent runtime. Maximum 50 environment variables |
 | `tags` | `{ [key: string]: string }` | No | Tags for the agent runtime. A list of key:value pairs of tags to apply to this Runtime resource |
@@ -954,6 +956,29 @@ new agentcore.Runtime(this, 'test-runtime', {
   runtimeName: 'test_runtime',
   agentRuntimeArtifact: agentRuntimeArtifact,
   platformVersion: agentcore.PlatformVersion.V2,
+});
+```
+
+#### CPU architecture
+
+Set `cpuArchitecture` to choose the CPU architecture of a platform version V2 runtime. `CpuArchitecture.ARM64` (Graviton) is the service default. Use `CpuArchitecture.X86_64` for x86-only dependencies or a container image built for `linux/amd64`. The image architecture must match the runtime architecture.
+
+CPU architecture is supported only on platform version V2. Synthesis fails when `cpuArchitecture` is set and `platformVersion` is set to anything other than `PlatformVersion.V2`. When `platformVersion` is omitted, it is not rendered and the AgentCore service applies its own default platform version.
+
+Changing the CPU architecture replaces the runtime. It cannot be changed in place after the runtime is created.
+
+```typescript fixture=default
+const repository = new ecr.Repository(this, 'TestRepository', {
+  repositoryName: 'test-agent-runtime',
+});
+
+const agentRuntimeArtifact = agentcore.AgentRuntimeArtifact.fromEcrRepository(repository, 'v1.0.0');
+
+new agentcore.Runtime(this, 'test-runtime', {
+  runtimeName: 'test_runtime',
+  agentRuntimeArtifact: agentRuntimeArtifact,
+  platformVersion: agentcore.PlatformVersion.V2,
+  cpuArchitecture: agentcore.CpuArchitecture.X86_64,
 });
 ```
 

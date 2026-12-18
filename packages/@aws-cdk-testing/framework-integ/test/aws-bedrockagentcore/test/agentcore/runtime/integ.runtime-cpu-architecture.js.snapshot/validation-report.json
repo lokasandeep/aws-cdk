@@ -1,0 +1,35 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F3002",
+          "description": "CpuConfigurations: Additional properties are not allowed ('CpuConfigurations' was unexpected)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-bedrock-agentcore-runtime-cpu-architecture/TestRuntime/Resource",
+              "constructFqn": "aws-cdk-lib.aws_bedrockagentcore.CfnRuntime",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-bedrock-agentcore-runtime-cpu-architecture.template.json",
+                "logicalId": "TestRuntime65042BB5",
+                "propertyPaths": [
+                  "Properties.CpuConfigurations"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import { LoggingDestination, LogType } from '../../../lib/runtime/observability'
 import { Runtime } from '../../../lib/runtime/runtime';
 import { AgentCoreRuntime, AgentRuntimeArtifact } from '../../../lib/runtime/runtime-artifact';
 import {
+  CpuArchitecture,
   LifecycleHook,
   PlatformVersion,
   ProtocolType,
@@ -3797,6 +3798,113 @@ describe('Runtime platformVersion tests', () => {
     const resources = Template.fromStack(stack).findResources('AWS::BedrockAgentCore::Runtime');
     const runtimeResource = Object.values(resources)[0] as any;
     expect(runtimeResource.Properties.PlatformVersion).toBeUndefined();
+  });
+});
+
+describe('Runtime cpuArchitecture tests', () => {
+  let stack: cdk.Stack;
+  let agentRuntimeArtifact: AgentRuntimeArtifact;
+
+  beforeEach(() => {
+    const app = new cdk.App();
+    stack = new cdk.Stack(app, 'test-stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+    // CpuConfigurations is in the L1 spec but not yet in the bundled CloudFormation validator schema.
+    cdk.Validations.of(stack).acknowledge({ id: 'CloudFormation-Validate::F3002', reason: 'CpuConfigurations is a newly launched property not yet in the bundled schema' });
+    const repository = new ecr.Repository(stack, 'TestRepository', {
+      repositoryName: 'test-agent-runtime',
+    });
+    agentRuntimeArtifact = AgentRuntimeArtifact.fromEcrRepository(repository, 'v1.0.0');
+  });
+
+  test('Should omit CpuConfigurations when cpuArchitecture is not provided', () => {
+    new Runtime(stack, 'test-runtime', {
+      runtimeName: 'test_runtime',
+      agentRuntimeArtifact: agentRuntimeArtifact,
+      platformVersion: PlatformVersion.V2,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::Runtime', {
+      PlatformVersion: 'V2',
+      CpuConfigurations: Match.absent(),
+    });
+  });
+
+  test.each([
+    ['ARM64', CpuArchitecture.ARM64],
+    ['X86_64', CpuArchitecture.X86_64],
+    ['a custom value from of()', CpuArchitecture.of('X86_64')],
+  ])('Should render CpuConfigurations when cpuArchitecture is %s', (_name, cpuArchitecture) => {
+    new Runtime(stack, 'test-runtime', {
+      runtimeName: 'test_runtime',
+      agentRuntimeArtifact: agentRuntimeArtifact,
+      platformVersion: PlatformVersion.V2,
+      cpuArchitecture,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::Runtime', {
+      PlatformVersion: 'V2',
+      CpuConfigurations: [{ Architecture: cpuArchitecture.value }],
+    });
+  });
+
+  test('Should render CpuConfigurations when platformVersion is omitted', () => {
+    new Runtime(stack, 'test-runtime', {
+      runtimeName: 'test_runtime',
+      agentRuntimeArtifact: agentRuntimeArtifact,
+      cpuArchitecture: CpuArchitecture.X86_64,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::Runtime', {
+      PlatformVersion: Match.absent(),
+      CpuConfigurations: [{ Architecture: 'X86_64' }],
+    });
+  });
+
+  test.each([
+    [CpuArchitecture.ARM64, PlatformVersion.V1],
+    [CpuArchitecture.X86_64, PlatformVersion.V1],
+    [CpuArchitecture.X86_64, PlatformVersion.of('V3')],
+  ])('fails when cpuArchitecture is %s and platformVersion is %s', (cpuArchitecture, platformVersion) => {
+    expect(() => new Runtime(stack, 'test-runtime', {
+      runtimeName: 'test_runtime',
+      agentRuntimeArtifact: agentRuntimeArtifact,
+      platformVersion,
+      cpuArchitecture,
+    })).toThrow(`cpuArchitecture is supported only on platform version V2, got ${JSON.stringify(platformVersion.value)}; set platformVersion to PlatformVersion.V2`);
+  });
+
+  test('Should skip CPU architecture validation when the platform version is a token', () => {
+    const platformVersion = PlatformVersion.of(new cdk.CfnParameter(stack, 'PlatformVersion').valueAsString);
+
+    new Runtime(stack, 'test-runtime', {
+      runtimeName: 'test_runtime',
+      agentRuntimeArtifact: agentRuntimeArtifact,
+      platformVersion,
+      cpuArchitecture: CpuArchitecture.X86_64,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::Runtime', {
+      PlatformVersion: { Ref: 'PlatformVersion' },
+      CpuConfigurations: [{ Architecture: 'X86_64' }],
+    });
+  });
+
+  test('Should skip CPU architecture validation when the architecture is a token', () => {
+    const cpuArchitecture = CpuArchitecture.of(new cdk.CfnParameter(stack, 'CpuArchitecture').valueAsString);
+
+    new Runtime(stack, 'test-runtime', {
+      runtimeName: 'test_runtime',
+      agentRuntimeArtifact: agentRuntimeArtifact,
+      platformVersion: PlatformVersion.V1,
+      cpuArchitecture,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::Runtime', {
+      PlatformVersion: 'V1',
+      CpuConfigurations: [{ Architecture: { Ref: 'CpuArchitecture' } }],
+    });
   });
 });
 
