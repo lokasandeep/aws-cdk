@@ -17,8 +17,8 @@ import type { AgentRuntimeArtifact } from './runtime-artifact';
 import type { IBedrockAgentRuntime, AgentRuntimeAttributes } from './runtime-base';
 import { RuntimeBase } from './runtime-base';
 import { RuntimeEndpoint } from './runtime-endpoint';
-import type { BuildLifecycleHooks, LifecycleConfiguration, PlatformVersion, RequestHeaderConfiguration } from './types';
-import { ProtocolType } from './types';
+import type { BuildLifecycleHooks, CpuArchitecture, LifecycleConfiguration, RequestHeaderConfiguration } from './types';
+import { PlatformVersion, ProtocolType } from './types';
 import * as bedrockagentcore from '../../../aws-bedrockagentcore';
 import * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
@@ -104,6 +104,18 @@ export interface RuntimeProps {
    * @default - the AgentCore service default platform version
    */
   readonly platformVersion?: PlatformVersion;
+
+  /**
+   * The CPU architecture of the runtime.
+   *
+   * Supported only on platform version V2. When omitted, the property is not
+   * rendered and the AgentCore service applies its default architecture (ARM64).
+   *
+   * Changing the CPU architecture replaces the runtime.
+   *
+   * @default - the AgentCore service default (ARM64)
+   */
+  readonly cpuArchitecture?: CpuArchitecture;
 
   /**
    * Environment variables for the agent runtime
@@ -409,6 +421,7 @@ export class Runtime extends RuntimeBase {
     }
     this.protocolConfiguration = props.protocolConfiguration ?? ProtocolType.HTTP;
     this.authorizerConfiguration = props.authorizerConfiguration;
+    this.validateCpuArchitecture(props.cpuArchitecture, props.platformVersion);
 
     const cfnProps: any = {
       agentRuntimeName: this.agentRuntimeName,
@@ -417,6 +430,7 @@ export class Runtime extends RuntimeBase {
       networkConfiguration: Lazy.any({ produce: () => this.networkConfiguration._render(this._connections) }),
       protocolConfiguration: Lazy.string({ produce: () => this.protocolConfiguration.value }),
       platformVersion: props.platformVersion?.value,
+      cpuConfigurations: this.renderCpuConfigurations(props.cpuArchitecture),
       description: props.description,
       environmentVariables: Lazy.any({ produce: () => this.renderEnvironmentVariables(props.environmentVariables) }),
       tags: props.tags ?? {},
@@ -603,6 +617,44 @@ export class Runtime extends RuntimeBase {
       return undefined;
     }
     return [{ minimumMemoryInMiB: minimumMemory.toMebibytes({ rounding: SizeRoundingBehavior.FAIL }) }];
+  }
+
+  /**
+   * Renders the CPU architecture for CloudFormation.
+   *
+   * CloudFormation accepts at most one entry. An unset architecture is omitted
+   * so existing templates keep the service default.
+   * @internal
+   */
+  private renderCpuConfigurations(cpuArchitecture?: CpuArchitecture): bedrockagentcore.CfnRuntime.CpuConfigurationProperty[] | undefined {
+    if (!cpuArchitecture) {
+      return undefined;
+    }
+    return [{ architecture: cpuArchitecture.value }];
+  }
+
+  /**
+   * CPU architecture is supported only on platform version V2.
+   *
+   * An unset `platformVersion` is not rendered. The construct leaves the
+   * platform version to the AgentCore service default, so it is not treated as
+   * a concrete non-V2 value. Unresolved tokens are skipped because the value
+   * is not known at synthesis.
+   */
+  private validateCpuArchitecture(cpuArchitecture?: CpuArchitecture, platformVersion?: PlatformVersion): void {
+    if (!cpuArchitecture || Token.isUnresolved(cpuArchitecture.value)) {
+      return;
+    }
+    if (!platformVersion || Token.isUnresolved(platformVersion.value)) {
+      return;
+    }
+    if (platformVersion.value !== PlatformVersion.V2.value) {
+      throw new ValidationError(
+        lit`CpuArchitectureRequiresPlatformVersionV2`,
+        `cpuArchitecture is supported only on platform version V2, got ${JSON.stringify(platformVersion.value)}; set platformVersion to PlatformVersion.V2`,
+        this,
+      );
+    }
   }
 
   /**

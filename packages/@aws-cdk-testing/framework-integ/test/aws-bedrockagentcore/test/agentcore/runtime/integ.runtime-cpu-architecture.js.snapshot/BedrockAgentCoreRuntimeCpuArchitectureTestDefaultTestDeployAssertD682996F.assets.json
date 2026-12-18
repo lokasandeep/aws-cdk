@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb": {
+      "source": {
+        "path": "asset.973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-ddf6cc00": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "f4e9af3cdd2d9ed61a6e5eb0b1ef0f3085717a24ec5e0c6c4f72562ef023cdca": {
+      "displayName": "BedrockAgentCoreRuntimeCpuArchitectureTestDefaultTestDeployAssertD682996F Template",
+      "source": {
+        "path": "BedrockAgentCoreRuntimeCpuArchitectureTestDefaultTestDeployAssertD682996F.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-72e9f110": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f4e9af3cdd2d9ed61a6e5eb0b1ef0f3085717a24ec5e0c6c4f72562ef023cdca.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

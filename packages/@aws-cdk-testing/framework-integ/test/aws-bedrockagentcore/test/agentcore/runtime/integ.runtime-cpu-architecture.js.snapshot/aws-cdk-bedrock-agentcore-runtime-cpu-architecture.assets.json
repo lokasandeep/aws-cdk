@@ -1,0 +1,49 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "0f99d986f02ee1c96e0fcf11fa8bb041f521fd3a782c5df03789d73da1dc818d": {
+      "displayName": "CpuArchitectureVerifier/Code",
+      "source": {
+        "path": "asset.0f99d986f02ee1c96e0fcf11fa8bb041f521fd3a782c5df03789d73da1dc818d",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-3dd97799": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "0f99d986f02ee1c96e0fcf11fa8bb041f521fd3a782c5df03789d73da1dc818d.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "81ac0ce81cd3e815076d1930a3ec42ce734fefc1d433f52c7adf2c31187f66da": {
+      "displayName": "aws-cdk-bedrock-agentcore-runtime-cpu-architecture Template",
+      "source": {
+        "path": "aws-cdk-bedrock-agentcore-runtime-cpu-architecture.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-aa40d373": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "81ac0ce81cd3e815076d1930a3ec42ce734fefc1d433f52c7adf2c31187f66da.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {
+    "0db3001ba2d3db46912b446b382ec8ca591c7e8b8090b17f4f10c011bf678407": {
+      "displayName": "TestRuntime/AgentRuntimeArtifact",
+      "source": {
+        "directory": "asset.0db3001ba2d3db46912b446b382ec8ca591c7e8b8090b17f4f10c011bf678407",
+        "platform": "linux/amd64"
+      },
+      "destinations": {
+        "current_account-current_region-71874e8e": {
+          "repositoryName": "cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}",
+          "imageTag": "0db3001ba2d3db46912b446b382ec8ca591c7e8b8090b17f4f10c011bf678407",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-image-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  }
+}
